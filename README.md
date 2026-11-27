@@ -23,6 +23,11 @@ Aplikasi web kesehatan modern berbasis HTML, CSS, dan JavaScript yang dirancang 
   - Tabel panduan keluhan & rujukan spesialis yang dapat diklik langsung.
   - Pembuatan ringkasan kondisi untuk dibawa ke dokter/Puskesmas/telemedicine (bisa disalin atau dicetak).
 
+## Link Web & Hosting Gratis (GitHub Pages)
+
+- **Repositori**: https://github.com/bagasmaulana886/nadisehat
+- **URL Publik (setelah GitHub Pages diaktifkan)**: https://bagasmaulana886.github.io/nadisehat/
+
 ## Cara Menjalankan di Lokal (Laragon)
 
 1. Simpan folder proyek di `C:\laragon\www\sehatku`.
