@@ -69,6 +69,7 @@ function renderUserProfileStrip() {
   const targetWater = getTargetWaterGlasses();
 
   setText("navUserName", currentUser.nama);
+  setText("mobileNavUserName", currentUser.nama);
   setText("heroTitle", `Halo ${currentUser.nama}, Ukur Pola Hidup Sehat Anda`);
   setText("profileStripTitle", `Profil Kesehatan: ${currentUser.nama} (${p.usia || "-"} thn, ${p.jenisKelamin || "-"})`);
   setText(
@@ -543,7 +544,7 @@ function renderResultsGate() {
       circle.style.stroke = "#94a3b8";
     }
     setText("totalScoreValue", "--%");
-    setText("navScoreValue", "Belum Submit");
+    setText("navScoreValue", "--%");
     setText("foodBarVal", "--");
     setText("activityBarVal", "--");
     setText("waterBarVal", "--");
@@ -577,7 +578,7 @@ function renderResultsGate() {
     circle.style.stroke = scores.category.color;
   }
   setText("totalScoreValue", `${scores.totalPercentage}%`);
-  setText("navScoreValue", hasPendingChanges ? "Perlu Submit Ulang" : `${scores.totalPercentage}%`);
+  setText("navScoreValue", hasPendingChanges ? "Ulang" : `${scores.totalPercentage}%`);
   setText("foodBarVal", `${scores.foodScore}%`);
   setText("activityBarVal", `${scores.activityScore}%`);
   setText("waterBarVal", `${scores.hydrationScore}%`);
@@ -735,9 +736,10 @@ function renderRadarChart(scores) {
   const wrap = document.getElementById("radarWrap");
   if (!svg) return;
 
-  const cx = 170;
-  const cy = 148;
-  const maxR = 96;
+  svg.setAttribute("viewBox", "0 0 420 330");
+  const cx = 210;
+  const cy = 168;
+  const maxR = 88;
   const axes = [
     { label: "Makanan", val: scores.foodScore },
     { label: "Aktivitas", val: scores.activityScore },
@@ -761,10 +763,16 @@ function renderRadarChart(scores) {
 
   axes.forEach((ax, i) => {
     const [xEnd, yEnd] = getPoint(i, 100);
-    const [lx, ly] = getPoint(i, 122);
+    const [lx, ly] = getPoint(i, 114);
     const anchor = lx < cx - 12 ? "end" : lx > cx + 12 ? "start" : "middle";
+    const baseY = i === 0 ? ly - 10 : ly;
     html += `<line class="radar-axis" x1="${cx}" y1="${cy}" x2="${xEnd}" y2="${yEnd}" />`;
-    html += `<text class="radar-label" x="${lx}" y="${ly + 4}" text-anchor="${anchor}">${escapeHtml(ax.label)} (${ax.val}%)</text>`;
+    html += `
+      <text class="radar-label" x="${lx}" y="${baseY}" text-anchor="${anchor}">
+        <tspan x="${lx}" dy="0">${escapeHtml(ax.label)}</tspan>
+        <tspan x="${lx}" dy="14" fill="#0d7a5f">${ax.val}%</tspan>
+      </text>
+    `;
   });
 
   const targetPts = axes.map((_, i) => getPoint(i, 100).join(",")).join(" ");
@@ -829,22 +837,25 @@ function renderTrendChart(currentScores) {
   const wrap = document.getElementById("trendWrap");
   if (!svg) return;
 
-  const history = loadHistory().slice(0, 6).reverse();
+  const isMobile = window.innerWidth < 640;
+  const maxHistory = isMobile ? 3 : 6;
+  const history = loadHistory().slice(0, maxHistory).reverse();
   const points = history.map((h) => ({ label: h.dateLabel, val: h.total }));
   points.push({ label: "Submit Ini", val: currentScores.totalPercentage, isCurrent: true });
 
   if (points.length === 1) {
-    points.unshift({ label: "Baseline Awal", val: 50, isRef: true });
+    points.unshift({ label: "Baseline", val: 50, isRef: true });
   }
 
-  const w = 760;
-  const h = 200;
-  const padL = 42;
-  const padR = 26;
-  const padT = 20;
-  const padB = 34;
+  const w = isMobile ? 420 : 760;
+  const h = 215;
+  const padL = 44;
+  const padR = 46;
+  const padT = 22;
+  const padB = 42;
   const plotW = w - padL - padR;
   const plotH = h - padT - padB;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
 
   const getXY = (idx, val) => [
     padL + (idx / Math.max(1, points.length - 1)) * plotW,
@@ -865,7 +876,7 @@ function renderTrendChart(currentScores) {
     const stroke = lvl === 80 ? "#86efac" : "#e5efe9";
     const dash = lvl === 80 ? "5 4" : "";
     html += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="${stroke}" stroke-dasharray="${dash}" stroke-width="1" />`;
-    html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10.5" fill="#6c827a">${lvl}%</text>`;
+    html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="${isMobile ? 12 : 11}" fill="#6c827a">${lvl}%</text>`;
   });
 
   const coords = points.map((p, i) => getXY(i, p.val));
@@ -878,8 +889,9 @@ function renderTrendChart(currentScores) {
   points.forEach((p, i) => {
     const [x, y] = coords[i];
     const fill = p.isCurrent ? "#0d7a5f" : p.isRef ? "#94a3b8" : "#0284c7";
+    const shortLabel = isMobile && p.label.includes(",") ? p.label.split(",")[1]?.trim() || p.label : p.label;
     html += `<circle class="trend-dot" cx="${x}" cy="${y}" r="${p.isCurrent ? 6.5 : 5}" fill="${fill}" stroke="#fff" stroke-width="2.2" style="cursor:pointer" data-tlabel="${escapeHtml(p.label)}" data-tval="${p.val}" />`;
-    html += `<text x="${x}" y="${h - 10}" text-anchor="middle" font-size="10.5" font-weight="${p.isCurrent ? "700" : "500"}" fill="#435c53">${escapeHtml(p.label)}</text>`;
+    html += `<text x="${x}" y="${h - 14}" text-anchor="middle" font-size="${isMobile ? 11.5 : 10.5}" font-weight="${p.isCurrent ? "700" : "500"}" fill="#435c53">${escapeHtml(shortLabel)}</text>`;
   });
 
   svg.innerHTML = html;
@@ -1084,6 +1096,17 @@ function initEvents() {
 
   document.getElementById("logoutBtn")?.addEventListener("click", () => {
     window.NadiAuth?.logoutUser();
+  });
+  document.getElementById("mobileLogoutBtn")?.addEventListener("click", () => {
+    window.NadiAuth?.logoutUser();
+  });
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (submittedData) renderTrendChart(submittedData.scores);
+    }, 150);
   });
 
   document.getElementById("foodPresets")?.addEventListener("click", (e) => {

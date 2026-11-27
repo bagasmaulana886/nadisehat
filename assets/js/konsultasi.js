@@ -439,10 +439,15 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("logoutBtn")?.addEventListener("click", () => {
     window.NadiAuth?.logoutUser();
   });
+  document.getElementById("mobileLogoutBtn")?.addEventListener("click", () => {
+    window.NadiAuth?.logoutUser();
+  });
 
   // Navbar user & score
   const navUserEl = document.getElementById("navUserName");
+  const mobileUserEl = document.getElementById("mobileNavUserName");
   if (navUserEl) navUserEl.textContent = currentUser.nama;
+  if (mobileUserEl) mobileUserEl.textContent = currentUser.nama;
 
   const scores = userBucket.submitted?.scores;
   const navScoreEl = document.getElementById("navScoreValue");
@@ -455,7 +460,7 @@ document.addEventListener("DOMContentLoaded", () => {
       contextScoreEl.innerHTML = `👤 <strong>${escapeHtml(currentUser.nama)}</strong> • Riwayat: <strong>${escapeHtml(condText)}</strong> • Skor Pola Hidup: <strong>${scores.totalPercentage}% (${scores.category?.label || "-"})</strong>`;
     }
   } else {
-    if (navScoreEl) navScoreEl.textContent = "Belum Submit";
+    if (navScoreEl) navScoreEl.textContent = "--%";
     if (contextScoreEl) {
       contextScoreEl.innerHTML = `👤 <strong>${escapeHtml(currentUser.nama)}</strong> • Riwayat: <strong>${escapeHtml(condText)}</strong> • Skor belum disubmit di <a href="index.html" style="text-decoration:underline; font-weight:700;">Kalkulator Pola Hidup</a>.`;
     }
