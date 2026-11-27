@@ -23,10 +23,10 @@ Aplikasi web kesehatan modern berbasis HTML, CSS, dan JavaScript yang dirancang 
   - Tabel panduan keluhan & rujukan spesialis yang dapat diklik langsung.
   - Pembuatan ringkasan kondisi untuk dibawa ke dokter/Puskesmas/telemedicine (bisa disalin atau dicetak).
 
-## Link Web & Hosting Gratis (GitHub Pages)
+## Link Web & Hosting Gratis (Vercel)
 
-- **Repositori**: https://github.com/bagasmaulana886/nadisehat
-- **URL Publik (setelah GitHub Pages diaktifkan)**: https://bagasmaulana886.github.io/nadisehat/
+- **Repositori GitHub**: https://github.com/bagasmaulana886/nadisehat
+- **URL Publik Vercel**: https://nadisehat.vercel.app (otomatis ter-deploy dari branch `main`)
 
 ## Cara Menjalankan di Lokal (Laragon)
 
