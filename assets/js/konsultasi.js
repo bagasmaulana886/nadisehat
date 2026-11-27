@@ -241,8 +241,8 @@ function renderChat() {
     const submitted = userBucket.submitted;
     const condText = getConditionNamesText();
     const scoreHint = submitted?.scores
-      ? `Halo <strong>${escapeHtml(currentUser?.nama || "")}</strong>! Riwayat akun Anda: <strong>${escapeHtml(condText)}</strong> dan skor pola hidup terakhir <strong>${submitted.scores.totalPercentage}%</strong>.`
-      : `Halo <strong>${escapeHtml(currentUser?.nama || "")}</strong>! Riwayat akun Anda tercatat: <strong>${escapeHtml(condText)}</strong>. Chat ini bersifat privat khusus untuk akun Anda.`;
+      ? `Halo <strong>${escapeHtml(currentUser?.nama || "")}</strong>! Riwayat akun Anda: <strong>${escapeHtml(condText)}</strong> dan skor pola hidup terakhir <strong>${submitted.scores.totalPercentage}%</strong>. Pilih topik pertanyaan di bawah untuk melihat jawaban &amp; saran.`
+      : `Halo <strong>${escapeHtml(currentUser?.nama || "")}</strong>! Riwayat akun Anda tercatat: <strong>${escapeHtml(condText)}</strong>. Silakan pilih salah satu topik pertanyaan di bawah untuk langsung melihat saran kesehatan.`;
 
     box.innerHTML = `
       <div class="msg msg-bot">
@@ -480,14 +480,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   renderChat();
   renderConsultGuideTable();
-
-  document.getElementById("chatForm")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const input = document.getElementById("chatInput");
-    if (!input.value.trim()) return;
-    sendConsultationMessage(input.value);
-    input.value = "";
-  });
 
   document.getElementById("quickTopics")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-topic-prompt]");

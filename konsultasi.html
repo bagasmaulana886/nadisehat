@@ -76,27 +76,28 @@
         <div class="chat-header">
           <div>
             <strong style="font-size: 1rem;">💬 Asisten Konsultasi Kesehatan</strong>
-            <div style="font-size: 0.78rem; color: var(--text-muted);">Respon instan untuk nutrisi, tidur, stres, kebugaran &amp; keluhan ringan</div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">Pilih topik keluhan atau analisis di bawah untuk langsung melihat saran</div>
           </div>
           <button type="button" class="btn btn-secondary btn-sm" id="clearChatBtn">Bersihkan Chat</button>
         </div>
 
         <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
 
-        <div class="chat-quick-topics" id="quickTopics">
-          <button type="button" class="chip" data-topic-prompt="Analisis pola hidup saya">📊 Analisis Pola Hidup Saya</button>
-          <button type="button" class="chip" data-topic-prompt="Saya sering susah tidur dan begadang">😴 Susah Tidur</button>
-          <button type="button" class="chip" data-topic-prompt="Perut perih seperti maag dan asam lambung naik">🔥 Maag / Asam Lambung</button>
-          <button type="button" class="chip" data-topic-prompt="Tubuh sering lemas dan cepat capek">⚡ Cepat Lelah</button>
-          <button type="button" class="chip" data-topic-prompt="Bagaimana cara diet sehat menurunkan berat badan?">🥗 Diet &amp; Berat Badan</button>
-          <button type="button" class="chip" data-topic-prompt="Saya merasa stres dan cemas akhir-akhir ini">🧘 Stres &amp; Cemas</button>
-          <button type="button" class="chip" data-topic-prompt="Sakit kepala dan pusing ringan saat kerja">🤕 Sakit Kepala</button>
+        <div class="chat-topic-panel">
+          <span class="preset-label" style="margin-bottom: 8px;">Pilih Topik Pertanyaan Konsultasi</span>
+          <div class="chat-quick-topics" id="quickTopics">
+            <button type="button" class="chip" data-topic-prompt="Analisis pola hidup saya">📊 Analisis Pola Hidup Saya</button>
+            <button type="button" class="chip" data-topic-prompt="Saya sering susah tidur dan begadang">😴 Susah Tidur / Insomnia</button>
+            <button type="button" class="chip" data-topic-prompt="Perut perih seperti maag dan asam lambung naik">🔥 Maag / Asam Lambung</button>
+            <button type="button" class="chip" data-topic-prompt="Tubuh sering lemas dan cepat capek">⚡ Tubuh Lemas &amp; Capek</button>
+            <button type="button" class="chip" data-topic-prompt="Bagaimana cara diet sehat menurunkan berat badan?">🥗 Diet &amp; Berat Badan</button>
+            <button type="button" class="chip" data-topic-prompt="Saya merasa stres dan cemas akhir-akhir ini">🧘 Stres &amp; Cemas</button>
+            <button type="button" class="chip" data-topic-prompt="Sakit kepala dan pusing ringan saat kerja">🤕 Sakit Kepala / Pusing</button>
+            <button type="button" class="chip" data-topic-prompt="Saya mengalami flu, batuk, dan demam ringan">🤧 Flu, Batuk &amp; Demam</button>
+            <button type="button" class="chip" data-topic-prompt="Otot terasa pegal dan nyeri setelah olahraga">💪 Nyeri Otot &amp; Olahraga</button>
+            <button type="button" class="chip unhealthy" data-topic-prompt="Bagaimana tanda bahaya nyeri dada atau sesak napas?">🚑 Tanda Bahaya (Nyeri Dada/Sesak)</button>
+          </div>
         </div>
-
-        <form class="chat-input-bar" id="chatForm">
-          <input type="text" id="chatInput" placeholder="Ketik pertanyaan atau keluhan kesehatan Anda di sini..." required />
-          <button type="submit" class="btn btn-primary">Kirim</button>
-        </form>
       </section>
 
       <!-- Right: Triage Form & Emergency Guide -->

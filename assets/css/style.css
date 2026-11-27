@@ -949,25 +949,18 @@ input[type="range"] {
   margin-bottom: 4px;
 }
 
-.chat-quick-topics {
-  padding: 10px 16px;
+.chat-topic-panel {
+  padding: 12px 16px 14px;
   border-top: 1px solid var(--border-subtle);
   background: #ffffff;
+}
+
+.chat-quick-topics {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-}
-
-.chat-input-bar {
-  display: flex;
-  gap: 10px;
-  padding: 12px 16px;
-  border-top: 1px solid var(--border-subtle);
-  background: #ffffff;
-}
-
-.chat-input-bar input {
-  flex: 1;
+  gap: 7px;
+  max-height: 170px;
+  overflow-y: auto;
 }
 
 .triage-result {
@@ -2172,28 +2165,23 @@ body {
   }
 
   .chat-messages {
-    min-height: 250px;
-    max-height: 330px;
+    min-height: 230px;
+    max-height: 310px;
   }
 
   .chat-quick-topics {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-  }
-
-  .chat-quick-topics::-webkit-scrollbar {
-    display: none;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+    max-height: 210px;
   }
 
   .chat-quick-topics .chip {
-    flex-shrink: 0;
-  }
-
-  .chat-input-bar {
-    padding: 10px 12px;
-    gap: 8px;
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 0.77rem;
+    padding: 8px 10px;
+    border-radius: 10px;
   }
 
   .msg {
