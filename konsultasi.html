@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Konsultasi Kesehatan Pribadi — NadiSehat</title>
+  <meta name="description" content="Halaman konsultasi kesehatan pribadi yang menyesuaikan data diri, riwayat sakit, dan persentase pola hidup akun Anda." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="assets/js/auth.js"></script>
+  <script>
+    if (window.NadiAuth) window.NadiAuth.requireAuth();
+  </script>
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">💚</span>
+        <span>
+          NadiSehat
+          <span class="brand-sub">Ruang Konsultasi Pribadi</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Navigasi Utama">
+        <a href="index.html" class="nav-link">Kalkulator Pola Hidup</a>
+        <a href="index.html#saran" class="nav-link">Saran Kesehatan</a>
+        <a href="index.html#riwayat" class="nav-link">Riwayat Saya</a>
+        <a href="konsultasi.html" class="nav-link active">Konsultasi</a>
+      </nav>
+
+      <div class="nav-right">
+        <div class="user-pill" title="Akun aktif Anda">
+          <span>👤</span>
+          <span id="navUserName">Pengguna</span>
+        </div>
+        <div class="nav-score-pill" title="Persentase Pola Hidup Anda saat ini">
+          <span class="nav-score-dot"></span>
+          <span>Skor: <strong id="navScoreValue">--</strong></span>
+        </div>
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="logoutBtn">Keluar</button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero" style="padding: 30px 0 36px;">
+    <div class="container">
+      <span class="hero-badge">🩺 Layanan Konsultasi Pribadi • Riwayat Terjaga</span>
+      <h1>Konsultasi Kesehatan Cepat &amp; Terarah</h1>
+      <p style="max-width: 72ch;">
+        Chat konsultasi dan ringkasan dokter ini tersimpan khusus untuk akun Anda dan otomatis membaca <strong>data diri, riwayat sakit, serta skor pola hidup Anda</strong>.
+      </p>
+      <div id="consultContextScore" style="display: inline-block; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); font-size: 0.88rem;">
+        Memuat profil dan skor pola hidup Anda...
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Consultation Workspace -->
+  <main class="main-content container">
+    <div class="consult-layout">
+      <!-- Left: Interactive Chat -->
+      <section class="chat-box" aria-label="Chat Konsultasi Kesehatan">
+        <div class="chat-header">
+          <div>
+            <strong style="font-size: 1rem;">💬 Asisten Konsultasi Kesehatan</strong>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">Respon instan untuk nutrisi, tidur, stres, kebugaran &amp; keluhan ringan</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="clearChatBtn">Bersihkan Chat</button>
+        </div>
+
+        <div class="chat-messages" id="chatMessages" aria-live="polite"></div>
+
+        <div class="chat-quick-topics" id="quickTopics">
+          <button type="button" class="chip" data-topic-prompt="Analisis pola hidup saya">📊 Analisis Pola Hidup Saya</button>
+          <button type="button" class="chip" data-topic-prompt="Saya sering susah tidur dan begadang">😴 Susah Tidur</button>
+          <button type="button" class="chip" data-topic-prompt="Perut perih seperti maag dan asam lambung naik">🔥 Maag / Asam Lambung</button>
+          <button type="button" class="chip" data-topic-prompt="Tubuh sering lemas dan cepat capek">⚡ Cepat Lelah</button>
+          <button type="button" class="chip" data-topic-prompt="Bagaimana cara diet sehat menurunkan berat badan?">🥗 Diet &amp; Berat Badan</button>
+          <button type="button" class="chip" data-topic-prompt="Saya merasa stres dan cemas akhir-akhir ini">🧘 Stres &amp; Cemas</button>
+          <button type="button" class="chip" data-topic-prompt="Sakit kepala dan pusing ringan saat kerja">🤕 Sakit Kepala</button>
+        </div>
+
+        <form class="chat-input-bar" id="chatForm">
+          <input type="text" id="chatInput" placeholder="Ketik pertanyaan atau keluhan kesehatan Anda di sini..." required />
+          <button type="submit" class="btn btn-primary">Kirim</button>
+        </form>
+      </section>
+
+      <!-- Right: Triage Form & Emergency Guide -->
+      <div class="stack">
+        <section class="card" aria-labelledby="triageTitle">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon" aria-hidden="true">📋</div>
+              <div>
+                <h2 class="card-title" id="triageTitle">Buat Ringkasan Konsultasi untuk Dokter</h2>
+                <p class="card-subtitle">Isi singkat tanpa login, dapatkan saran spesialis &amp; kartu ringkasan</p>
+              </div>
+            </div>
+          </div>
+
+          <form id="triageForm" class="form-grid">
+            <div class="form-group">
+              <label for="triageName">Nama / Inisial (Opsional)</label>
+              <input type="text" id="triageName" placeholder="Misal: Budi / Anonim" />
+            </div>
+            <div class="form-group">
+              <label for="triageAge">Kelompok Usia</label>
+              <select id="triageAge">
+                <option value="Remaja (13–17 tahun)">Remaja (13–17 tahun)</option>
+                <option value="Dewasa Muda (18–35 tahun)" selected>Dewasa Muda (18–35 tahun)</option>
+                <option value="Dewasa (36–55 tahun)">Dewasa (36–55 tahun)</option>
+                <option value="Lansia (>55 tahun)">Lansia (&gt;55 tahun)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="triageTopic">Topik / Area Keluhan</label>
+              <select id="triageTopic">
+                <option value="umum">Keluhan Umum (Demam, Flu, Sakit Kepala)</option>
+                <option value="gizi">Nutrisi, Diet &amp; Berat Badan</option>
+                <option value="pencernaan">Lambung / Pencernaan</option>
+                <option value="tidur-stres">Kualitas Tidur &amp; Kesehatan Mental</option>
+                <option value="kebugaran">Olahraga, Nyeri Otot &amp; Sendi</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="triageDuration">Lama Keluhan</label>
+              <select id="triageDuration">
+                <option value="Baru hari ini">Baru hari ini</option>
+                <option value="2–3 hari">2–3 hari</option>
+                <option value="4–7 hari">4–7 hari</option>
+                <option value="Lebih dari 1 minggu">Lebih dari 1 minggu</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="triageSeverity">Tingkat Keparahan yang Dirasakan</label>
+              <select id="triageSeverity">
+                <option value="ringan">Ringan — Masih bisa beraktivitas normal</option>
+                <option value="sedang">Sedang — Mulai mengganggu aktivitas / tidur</option>
+                <option value="berat">Berat — Sangat mengganggu atau memburuk cepat</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="triageNotes">Ceritakan Gejala / Pertanyaan Tambahan</label>
+              <textarea id="triageNotes" rows="3" placeholder="Contoh: Perih ulu hati sejak kemarin sore setelah makan pedas dan telat makan..."></textarea>
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn btn-primary">Buat Ringkasan &amp; Rekomendasi Dokter</button>
+            </div>
+          </form>
+
+          <div class="triage-result" id="triageResult" style="display: none;"></div>
+        </section>
+
+        <section class="card" style="border-color: #fecdd3; background: #fff8f9;">
+          <div class="card-header" style="margin-bottom: 10px;">
+            <div class="card-title-group">
+              <div class="card-icon rose" aria-hidden="true">🚑</div>
+              <div>
+                <h3 class="card-title" style="color: #9f1239;">Tanda Bahaya Medis (Hubungi 119 / IGD)</h3>
+                <p class="card-subtitle">Jangan gunakan konsultasi online jika mengalami gejala berikut:</p>
+              </div>
+            </div>
+          </div>
+          <ul style="margin: 0; padding-left: 18px; font-size: 0.85rem; color: #881337;">
+            <li>Nyeri dada menekan atau menjalar ke lengan/rahang</li>
+            <li>Sesak napas berat atau bibir tampak kebiruan</li>
+            <li>Kelemahan mendadak pada satu sisi wajah/tubuh atau bicara pelo</li>
+            <li>Pingsan, kejang, atau perdarahan hebat</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <!-- Interactive Consultation Guide Table -->
+    <section class="card" style="margin-top: 24px;" aria-labelledby="guideTableTitle">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-icon sky" aria-hidden="true">📑</div>
+          <div>
+            <h2 class="card-title" id="guideTableTitle">Tabel Panduan Keluhan &amp; Rujukan Dokter</h2>
+            <p class="card-subtitle">Klik baris keluhan di bawah untuk langsung menanyakan ke Asisten Konsultasi &amp; mengisi formulir otomatis</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modern-table-wrap">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Keluhan / Topik</th>
+              <th>Rekomendasi Spesialis</th>
+              <th>Tingkat Prioritas</th>
+              <th>Langkah Awal Mandiri</th>
+              <th>Aksi Cepat</th>
+            </tr>
+          </thead>
+          <tbody id="consultGuideBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="disclaimer-banner">
+      <span style="font-size: 1.2rem;">⚠️</span>
+      <div>
+        <strong>Penafian Medis:</strong> Halaman konsultasi ini dirancang untuk edukasi kesehatan, skrining awal pola hidup, dan membantu Anda merangkum keluhan.
+        Hasil tidak menggantikan pemeriksaan fisik maupun diagnosis resmi dari dokter atau tenaga medis berlisensi.
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>NadiSehat</strong> — Konsultasi Kesehatan Tanpa Login</span>
+      <span><a href="index.html" style="color: var(--brand-primary); font-weight: 600;">← Kembali ke Kalkulator Pola Hidup</a></span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/motion.js"></script>
+  <script src="assets/js/konsultasi.js"></script>
+</body>
+</html>

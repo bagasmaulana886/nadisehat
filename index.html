@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NadiSehat — Kalkulator Kesehatan &amp; Pola Hidup Pribadi</title>
+  <meta name="description" content="Hitung persentase pola hidup sehat sesuai profil diri dan riwayat sakit Anda. Data privat per-orang dilengkapi grafik analisis dan konsultasi." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="assets/js/auth.js"></script>
+  <script>
+    if (window.NadiAuth) window.NadiAuth.requireAuth();
+  </script>
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-icon" aria-hidden="true">💚</span>
+        <span>
+          NadiSehat
+          <span class="brand-sub">Ruang Kesehatan Pribadi</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Navigasi Utama">
+        <a href="index.html" class="nav-link active">Isi Pola Hidup</a>
+        <a href="#hasil-analisis" class="nav-link">Hasil &amp; Grafik</a>
+        <a href="#saran" class="nav-link">Saran Kesehatan</a>
+        <a href="#riwayat" class="nav-link">Riwayat Saya</a>
+        <a href="konsultasi.html" class="nav-link">Konsultasi</a>
+      </nav>
+
+      <div class="nav-right">
+        <div class="user-pill" id="navUserPill" title="Akun aktif Anda">
+          <span>👤</span>
+          <span id="navUserName">Pengguna</span>
+        </div>
+        <div class="nav-score-pill" title="Status hasil pola hidup Anda">
+          <span class="nav-score-dot" id="navScoreDot"></span>
+          <span>Hasil: <strong id="navScoreValue">Belum Submit</strong></span>
+        </div>
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="logoutBtn" title="Keluar agar data tidak terlihat pengguna berikutnya">Keluar</button>
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Buka Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero + Status Card -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-badge" id="heroGreetingBadge">🔐 Ruang Pribadi Terkunci • Disesuaikan Riwayat Anda</span>
+        <h1 id="heroTitle">Ukur Persentase Pola Hidup Sehat Anda</h1>
+        <p>
+          Perhitungan makanan, kegiatan fisik, kebutuhan air, dan saran kesehatan di halaman ini otomatis disesuaikan dengan
+          <strong>data diri &amp; riwayat sakit</strong> akun Anda. Data Anda privat dan terpisah dari pengguna lain.
+        </p>
+        <div class="hero-actions">
+          <a href="#kalkulator" class="btn btn-white">📝 Mulai Isi Data Harian</a>
+          <button type="button" id="loadSampleBtn" class="btn btn-outline-light">⚡ Isi Contoh Harian</button>
+          <a href="konsultasi.html" class="btn btn-outline-light">💬 Halaman Konsultasi</a>
+        </div>
+      </div>
+
+      <div class="hero-score-card" aria-live="polite">
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 132 132" aria-hidden="true">
+            <circle class="gauge-track" cx="66" cy="66" r="54"></circle>
+            <circle class="gauge-progress" id="gaugeProgress" cx="66" cy="66" r="54"></circle>
+          </svg>
+          <div class="gauge-center">
+            <span class="gauge-value" id="totalScoreValue">--%</span>
+            <span class="gauge-label">Pola Hidup</span>
+          </div>
+        </div>
+
+        <div>
+          <span class="score-status-badge badge-fair" id="scoreStatusBadge">Menunggu Submit</span>
+          <p id="scoreSummaryText" style="margin: 4px 0 0; font-size: 0.85rem; color: var(--text-secondary);">
+            Isi makanan, kegiatan, air &amp; tidur di bawah, lalu tekan tombol Submit untuk melihat hasil dan saran.
+          </p>
+
+          <div class="mini-breakdown">
+            <div class="mini-row">
+              <span>Makanan</span>
+              <div class="mini-bar"><div class="mini-bar-fill" id="foodBarFill" style="width: 0%;"></div></div>
+              <span id="foodBarVal">--</span>
+            </div>
+            <div class="mini-row">
+              <span>Kegiatan</span>
+              <div class="mini-bar"><div class="mini-bar-fill" id="activityBarFill" style="width: 0%;"></div></div>
+              <span id="activityBarVal">--</span>
+            </div>
+            <div class="mini-row">
+              <span>Air Putih</span>
+              <div class="mini-bar"><div class="mini-bar-fill" id="waterBarFill" style="width: 0%;"></div></div>
+              <span id="waterBarVal">--</span>
+            </div>
+            <div class="mini-row">
+              <span>Tidur</span>
+              <div class="mini-bar"><div class="mini-bar-fill" id="sleepBarFill" style="width: 0%;"></div></div>
+              <span id="sleepBarVal">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="main-content container" id="kalkulator">
+    <!-- User Profile & Medical History Strip -->
+    <section class="profile-strip" id="userProfileStrip" aria-label="Profil dan Riwayat Kesehatan Pribadi">
+      <div>
+        <strong style="font-size: 1rem;" id="profileStripTitle">Profil Kesehatan Pribadi</strong>
+        <div style="font-size: 0.84rem; color: var(--text-secondary);" id="profileStripSubtitle">Memuat data diri dan penyesuaian riwayat...</div>
+        <div class="profile-badges" id="profileConditionBadges"></div>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-secondary btn-sm" id="openEditProfileBtn">✏️ Edit Data Diri &amp; Riwayat Sakit</button>
+      </div>
+    </section>
+
+    <div class="section-header" style="margin-top: 18px;">
+      <div>
+        <h2>Langkah 1–4: Isi Makanan, Kegiatan &amp; Kebiasaan Harian</h2>
+        <p>Bobot penilaian: Makanan (40%), Aktivitas Fisik (30%), Hidrasi Air Putih (15%), dan Tidur &amp; Pemulihan (15%) — disesuaikan riwayat Anda.</p>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="resetDataBtn">↺ Reset Isian Hari Ini</button>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- Left Column: Food & Activity Loggers -->
+      <div class="stack">
+        <!-- Card 1: Food -->
+        <section class="card" aria-labelledby="foodCardTitle">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon" aria-hidden="true">🥗</div>
+              <div>
+                <h3 class="card-title" id="foodCardTitle">1. Asupan Makanan &amp; Minuman</h3>
+                <p class="card-subtitle">Klik menu cepat atau masukkan makanan Anda sendiri</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="preset-section">
+            <span class="preset-label">Pilihan Cepat Makanan Indonesia</span>
+            <div class="chip-group" id="foodPresets"></div>
+          </div>
+
+          <form id="foodForm" class="form-grid">
+            <div class="form-group full">
+              <label for="foodNameInput">Nama Makanan / Minuman Lainnya</label>
+              <input type="text" id="foodNameInput" placeholder="Contoh: Nasi uduk + tempe orek, jus alpukat tanpa gula..." required />
+            </div>
+            <div class="form-group">
+              <label for="foodCategorySelect">Kategori Nutrisi</label>
+              <select id="foodCategorySelect">
+                <option value="sayur-buah">Sayur &amp; Buah Segar</option>
+                <option value="seimbang" selected>Menu Gizi Seimbang</option>
+                <option value="protein">Protein Sehat (Ikan/Telur/Tempe)</option>
+                <option value="karbo">Karbohidrat Biasa</option>
+                <option value="olahan">Gorengan / Makanan Olahan</option>
+                <option value="gula">Minuman / Makanan Tinggi Gula</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="foodPortionInput">Jumlah Porsi</label>
+              <input type="number" id="foodPortionInput" value="1" min="0.5" max="10" step="0.5" />
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn btn-secondary">+ Tambahkan ke Daftar Makanan</button>
+            </div>
+          </form>
+
+          <div class="log-list" id="foodLogList"></div>
+        </section>
+
+        <!-- Card 2: Activities -->
+        <section class="card" aria-labelledby="activityCardTitle">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon sky" aria-hidden="true">🏃</div>
+              <div>
+                <h3 class="card-title" id="activityCardTitle">2. Kegiatan &amp; Aktivitas Fisik</h3>
+                <p class="card-subtitle">Catat olahraga, pekerjaan aktif, atau duduk lama</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="preset-section">
+            <span class="preset-label">Pilihan Cepat Aktivitas</span>
+            <div class="chip-group" id="activityPresets"></div>
+          </div>
+
+          <form id="activityForm" class="form-grid">
+            <div class="form-group full">
+              <label for="activityNameInput">Nama Kegiatan</label>
+              <input type="text" id="activityNameInput" placeholder="Contoh: Naik tangga kantor, berenang, main badminton..." required />
+            </div>
+            <div class="form-group">
+              <label for="activityCategorySelect">Jenis Kegiatan</label>
+              <select id="activityCategorySelect">
+                <option value="kardio">Olahraga Kardio (Jalan cepat/Lari/Sepeda)</option>
+                <option value="kekuatan">Latihan Kekuatan Otot / Gym</option>
+                <option value="fleksibilitas">Yoga / Peregangan / Senam</option>
+                <option value="ringan">Aktivitas Harian / Pekerjaan Rumah</option>
+                <option value="sedentari">Duduk Lama / Screen Time Tanpa Gerak</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="activityDurationInput">Durasi (menit)</label>
+              <input type="number" id="activityDurationInput" value="30" min="5" max="600" step="5" />
+            </div>
+            <div class="form-group full">
+              <button type="submit" class="btn btn-secondary">+ Tambahkan ke Daftar Kegiatan</button>
+            </div>
+          </form>
+
+          <div class="log-list" id="activityLogList"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Habits & IMT -->
+      <div class="stack">
+        <!-- Card 3: Hydration & Sleep -->
+        <section class="card" aria-labelledby="habitCardTitle">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon indigo" aria-hidden="true">💧</div>
+              <div>
+                <h3 class="card-title" id="habitCardTitle">3. Air Putih, Tidur &amp; Stres</h3>
+                <p class="card-subtitle">Klik gelas air dan atur durasi tidur Anda</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="habit-box">
+            <div class="water-controls">
+              <div>
+                <strong style="font-size: 0.92rem;">Konsumsi Air Putih</strong>
+                <div id="waterCountLabel" style="font-size: 0.8rem; color: #0369a1; font-weight: 600;">4 / 8 gelas</div>
+                <div class="water-glasses" id="waterGlasses"></div>
+              </div>
+            </div>
+
+            <div class="range-row">
+              <div class="range-header">
+                <label for="sleepHoursInput">Durasi Tidur Malam</label>
+                <span id="sleepHoursLabel" style="color: var(--brand-primary);">7 jam</span>
+              </div>
+              <input type="range" id="sleepHoursInput" min="2" max="12" step="0.5" value="7" />
+              <div style="display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text-muted);">
+                <span>2 jam</span>
+                <span>Ideal: 7–9 jam</span>
+                <span>12 jam</span>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="stressLevelSelect">Tingkat Stres Hari Ini</label>
+                <select id="stressLevelSelect">
+                  <option value="rendah">Rendah / Tenang</option>
+                  <option value="sedang">Sedang / Cukup Sibuk</option>
+                  <option value="tinggi">Tinggi / Tertekan</option>
+                </select>
+              </div>
+              <div class="form-group" style="justify-content: flex-end;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 9px 10px; border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); background: var(--bg-page);">
+                  <input type="checkbox" id="badHabitCheck" />
+                  <span>Begadang / Merokok hari ini</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Card 4: Quick IMT/BMI -->
+        <section class="card" aria-labelledby="imtCardTitle">
+          <div class="card-header">
+            <div class="card-title-group">
+              <div class="card-icon rose" aria-hidden="true">⚖️</div>
+              <div>
+                <h3 class="card-title" id="imtCardTitle">4. Berat &amp; Tinggi Badan (Opsional)</h3>
+                <p class="card-subtitle">Untuk menghitung Indeks Massa Tubuh (IMT) saat submit</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="weightInput">Berat Badan (kg)</label>
+              <input type="number" id="weightInput" placeholder="Contoh: 62" min="20" max="250" />
+            </div>
+            <div class="form-group">
+              <label for="heightInput">Tinggi Badan (cm)</label>
+              <input type="number" id="heightInput" placeholder="Contoh: 168" min="80" max="240" />
+            </div>
+          </div>
+          <p style="margin: 10px 0 0; font-size: 0.82rem; color: var(--text-muted);">
+            Hasil IMT dan evaluasinya akan ditampilkan bersama hasil pola hidup setelah Anda menekan <strong>Submit</strong>.
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <!-- Prominent Submit Bar -->
+    <section class="submit-panel" aria-label="Submit Data Pola Hidup">
+      <div class="submit-panel-info">
+        <h3>Sudah Selesai Mengisi Makanan &amp; Kegiatan Hari Ini?</h3>
+        <p>Tekan tombol <strong>Submit</strong> di samping untuk menghitung persentase pola hidup, membuka grafik analisis, dan melihat saran kesehatan.</p>
+        <div class="draft-summary-chips" id="draftSummaryChips">
+          <span class="draft-chip">🥗 0 makanan</span>
+          <span class="draft-chip">🏃 0 kegiatan</span>
+          <span class="draft-chip">💧 4 gelas air</span>
+          <span class="draft-chip">😴 7 jam tidur</span>
+        </div>
+      </div>
+
+      <button type="button" class="btn-submit-lg" id="submitLifestyleBtn">
+        <span>🚀 Submit &amp; Lihat Hasil, Grafik &amp; Saran</span>
+      </button>
+    </section>
+
+    <!-- Results, Charts & Advice Section (Locked Until Submit) -->
+    <section class="results-section" id="hasil-analisis" aria-live="polite">
+      <!-- Locked Placeholder -->
+      <div class="locked-results-card" id="resultsLockedPlaceholder">
+        <div class="locked-icon" aria-hidden="true">📊</div>
+        <h3>Hasil, Grafik &amp; Saran Menunggu Submit Anda</h3>
+        <p>
+          Silakan lengkapi daftar makanan, kegiatan fisik, air putih, dan waktu tidur di atas,
+          lalu klik tombol <strong>"Submit &amp; Lihat Hasil, Grafik &amp; Saran"</strong> untuk menampilkan analisis lengkap Anda.
+        </p>
+        <a href="#kalkulator" class="btn btn-secondary">↑ Lengkapi Data di Atas</a>
+      </div>
+
+      <!-- Revealed Results -->
+      <div class="results-revealed" id="resultsRevealed" style="display: none;">
+        <div class="dirty-banner" id="dirtyBanner" style="display: none;">
+          <span>⚠️ Anda baru saja mengubah data makanan/kegiatan/kebiasaan. Klik <strong>Submit Ulang</strong> untuk melihat hasil, grafik, dan saran terbaru.</span>
+          <button type="button" class="btn btn-primary btn-sm" id="resubmitBannerBtn">🔄 Submit Ulang Sekarang</button>
+        </div>
+
+        <div class="stale-overlay" id="staleOverlay" style="display: none;">
+          <div class="stale-overlay-box">
+            <div style="font-size: 2rem; margin-bottom: 8px;">🔒</div>
+            <h3 style="margin: 0 0 6px;">Data Pola Hidup Telah Diubah</h3>
+            <p style="margin: 0 0 16px; font-size: 0.88rem; color: var(--text-secondary);">
+              Karena Anda baru menambah atau mengubah isian, tekan tombol Submit untuk menghitung ulang persentase, grafik, dan saran terbaru.
+            </p>
+            <button type="button" class="btn btn-primary" id="resubmitOverlayBtn">🚀 Submit Ulang &amp; Buka Hasil Baru</button>
+          </div>
+        </div>
+
+        <div class="results-content" style="display: grid; gap: 22px;">
+          <!-- Header & Save Action -->
+          <div class="section-header" style="margin-bottom: 0;">
+            <div>
+              <h2>Hasil Analisis Pola Hidup Sehat Anda</h2>
+              <p id="submittedTimestampText">Terhitung berdasarkan data yang baru saja Anda submit.</p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="saveHistoryBtn">💾 Simpan ke Riwayat</button>
+              <a href="konsultasi.html" class="btn btn-secondary btn-sm">💬 Konsultasikan Hasil Ini →</a>
+            </div>
+          </div>
+
+          <!-- Top Results Overview -->
+          <div class="results-hero-grid">
+            <div class="big-ring-card">
+              <div class="big-gauge-wrap">
+                <svg class="big-gauge-svg" viewBox="0 0 152 152" aria-hidden="true">
+                  <circle class="big-gauge-track" cx="76" cy="76" r="62"></circle>
+                  <circle class="big-gauge-progress" id="bigGaugeProgress" cx="76" cy="76" r="62"></circle>
+                </svg>
+                <div class="big-gauge-center">
+                  <span class="big-gauge-val" id="bigScoreValue">0%</span>
+                  <span class="big-gauge-sub">Skor Total</span>
+                </div>
+              </div>
+              <div>
+                <span class="score-status-badge badge-excellent" id="bigStatusBadge" style="background: rgba(255,255,255,0.2); color: #fff;">Sangat Sehat</span>
+                <h3 style="margin: 6px 0 6px; font-size: 1.25rem;" id="bigHeadlineText">Pola Hidup Terjaga!</h3>
+                <p style="margin: 0 0 12px; font-size: 0.86rem; opacity: 0.9;" id="bigDescriptionText"></p>
+                <div style="display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.78rem;">
+                  <span style="background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px;">🍽️ Masuk: <strong id="statCaloriesIn">0 kkal</strong></span>
+                  <span style="background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px;">🔥 Terbakar: <strong id="statCaloriesOut">0 kkal</strong></span>
+                  <span style="background: rgba(255,255,255,0.16); padding: 4px 10px; border-radius: 999px;">⏱️ Aktif: <strong id="statActiveMin">0 mnt</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pillar-cards-grid">
+              <div class="pillar-mini-card">
+                <div class="pillar-mini-top"><span>🥗 Kualitas Makanan</span><span>Bobot 40%</span></div>
+                <div class="pillar-mini-val" id="pillarFoodVal">0%</div>
+                <div class="mini-bar" style="margin-top: 8px;"><div class="mini-bar-fill" id="pillarFoodBar" style="width: 0%;"></div></div>
+              </div>
+              <div class="pillar-mini-card">
+                <div class="pillar-mini-top"><span>🏃 Aktivitas Fisik</span><span>Bobot 30%</span></div>
+                <div class="pillar-mini-val" id="pillarActVal">0%</div>
+                <div class="mini-bar" style="margin-top: 8px;"><div class="mini-bar-fill" id="pillarActBar" style="width: 0%;"></div></div>
+              </div>
+              <div class="pillar-mini-card">
+                <div class="pillar-mini-top"><span>💧 Hidrasi Air Putih</span><span>Bobot 15%</span></div>
+                <div class="pillar-mini-val" id="pillarWaterVal">0%</div>
+                <div class="mini-bar" style="margin-top: 8px;"><div class="mini-bar-fill" id="pillarWaterBar" style="width: 0%;"></div></div>
+              </div>
+              <div class="pillar-mini-card">
+                <div class="pillar-mini-top"><span>😴 Tidur &amp; Pemulihan</span><span>Bobot 15%</span></div>
+                <div class="pillar-mini-val" id="pillarSleepVal">0%</div>
+                <div class="mini-bar" style="margin-top: 8px;"><div class="mini-bar-fill" id="pillarSleepBar" style="width: 0%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- IMT Result Banner (Shown after Submit) -->
+          <div id="imtResultBox" style="padding: 13px 18px; border-radius: 14px; background: #ffffff; border: 1px solid var(--border-subtle); font-size: 0.9rem; color: var(--text-secondary);"></div>
+
+          <!-- Cool Charts Grid -->
+          <div class="charts-grid">
+            <!-- Chart 1: Interactive 5-Axis Radar Chart -->
+            <section class="card chart-card" aria-labelledby="radarTitle">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <div class="card-icon" aria-hidden="true">🕸️</div>
+                  <div>
+                    <h3 class="card-title" id="radarTitle">Grafik Radar Keseimbangan 5 Pilar</h3>
+                    <p class="card-subtitle">Arahkan kursor ke titik sudut untuk detail skor vs target 100%</p>
+                  </div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap" id="radarWrap">
+                <div class="chart-tooltip" id="radarTooltip"></div>
+                <svg class="radar-svg" id="radarChartSvg" viewBox="0 0 340 290" role="img" aria-label="Grafik Radar Keseimbangan Pola Hidup"></svg>
+              </div>
+            </section>
+
+            <!-- Chart 2: Interactive Pillar Progress & Target Chart -->
+            <section class="card chart-card" aria-labelledby="barChartTitle">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <div class="card-icon sky" aria-hidden="true">📶</div>
+                  <div>
+                    <h3 class="card-title" id="barChartTitle">Grafik Perbandingan Skor vs Target Sehat</h3>
+                    <p class="card-subtitle">Garis vertikal menandai ambang batas ideal (80%)</p>
+                  </div>
+                </div>
+              </div>
+              <div class="bar-chart-list" id="pillarBarChart"></div>
+            </section>
+
+            <!-- Chart 3: Smooth Area Trend Chart -->
+            <section class="card chart-card trend-card" aria-labelledby="trendTitle">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <div class="card-icon indigo" aria-hidden="true">📈</div>
+                  <div>
+                    <h3 class="card-title" id="trendTitle">Grafik Tren Skor Pola Hidup Anda</h3>
+                    <p class="card-subtitle">Membandingkan skor submit saat ini dengan catatan riwayat tersimpan</p>
+                  </div>
+                </div>
+              </div>
+              <div class="chart-canvas-wrap" id="trendWrap">
+                <div class="chart-tooltip" id="trendTooltip"></div>
+                <svg class="trend-svg" id="trendChartSvg" viewBox="0 0 760 200" role="img" aria-label="Grafik Tren Skor Pola Hidup"></svg>
+              </div>
+            </section>
+          </div>
+
+          <!-- Animated Breakdown Table -->
+          <section class="card" aria-labelledby="breakdownTableTitle">
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon" aria-hidden="true">📑</div>
+                <div>
+                  <h3 class="card-title" id="breakdownTableTitle">Tabel Rincian Makanan &amp; Kegiatan Terhitung</h3>
+                  <p class="card-subtitle">Arahkan kursor ke baris tabel untuk melihat sorotan detail setiap item</p>
+                </div>
+              </div>
+            </div>
+            <div class="modern-table-wrap">
+              <table class="modern-table">
+                <thead>
+                  <tr>
+                    <th>Jenis</th>
+                    <th>Nama Makanan / Kegiatan</th>
+                    <th>Porsi / Durasi</th>
+                    <th>Estimasi Kalori</th>
+                    <th>Skor / Dampak</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdownTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Personalized Advice Section -->
+          <section class="card" id="saran" aria-labelledby="adviceCardTitle">
+            <div class="card-header">
+              <div class="card-title-group">
+                <div class="card-icon amber" aria-hidden="true">💡</div>
+                <div>
+                  <h3 class="card-title" id="adviceCardTitle">Saran Kesehatan Khusus Berdasarkan Data Submit Anda</h3>
+                  <p class="card-subtitle">Rekomendasi praktis untuk meningkatkan persentase pola hidup Anda</p>
+                </div>
+              </div>
+              <a href="konsultasi.html" class="btn btn-secondary btn-sm">Tanya di Konsultasi →</a>
+            </div>
+            <div class="advice-list" id="adviceList"></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- Saved Local History Table -->
+    <section class="card" id="riwayat" style="margin-top: 24px;">
+      <div class="card-header">
+        <div class="card-title-group">
+          <div class="card-icon" aria-hidden="true">🗂️</div>
+          <div>
+            <h3 class="card-title">Tabel Riwayat Persentase Pola Hidup Tersimpan</h3>
+            <p class="card-subtitle">Tersimpan lokal di perangkat Anda tanpa perlu akun atau login</p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="clearHistoryBtn">Hapus Riwayat</button>
+      </div>
+      <div class="modern-table-wrap">
+        <table class="modern-table">
+          <thead>
+            <tr>
+              <th>Waktu Simpan</th>
+              <th>Skor Total</th>
+              <th>Makanan</th>
+              <th>Kegiatan</th>
+              <th>Air &amp; Tidur</th>
+              <th>Kategori</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="disclaimer-banner">
+      <span style="font-size: 1.2rem;">ℹ️</span>
+      <div>
+        <strong>Catatan Penting:</strong> NadiSehat membantu memantau keseimbangan gizi, aktivitas fisik, dan kebiasaan harian sebagai edukasi kesehatan umum.
+        Untuk keluhan medis spesifik atau gejala mendadak, silakan lanjutkan ke <a href="konsultasi.html" style="text-decoration: underline; font-weight: 700;">Halaman Konsultasi Kesehatan</a> atau hubungi tenaga medis terdekat.
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>NadiSehat</strong> — Portal Kesehatan &amp; Pola Hidup Pribadi (Data Terisolasi Per-Orang)</span>
+      <span><a href="konsultasi.html" style="color: var(--brand-primary); font-weight: 600;">Halaman Konsultasi Kesehatan</a></span>
+    </div>
+  </footer>
+
+  <!-- Edit Profile & Medical History Modal -->
+  <div class="modal-backdrop" id="editProfileModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title" id="editModalTitle">Edit Data Diri &amp; Riwayat Sakit</h3>
+          <p class="card-subtitle">Perubahan ini akan langsung menyesuaikan target dan saran pola hidup akun Anda.</p>
+        </div>
+        <button type="button" class="btn-icon-remove" id="closeEditProfileBtn" aria-label="Tutup">✕</button>
+      </div>
+
+      <form id="editProfileForm">
+        <div class="form-grid" style="margin-bottom: 14px;">
+          <div class="form-group full">
+            <label for="editNama">Nama Lengkap / Panggilan</label>
+            <input type="text" id="editNama" required />
+          </div>
+          <div class="form-group">
+            <label for="editUsia">Usia (tahun)</label>
+            <input type="number" id="editUsia" min="10" max="110" required />
+          </div>
+          <div class="form-group">
+            <label for="editGender">Jenis Kelamin</label>
+            <select id="editGender">
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="editBerat">Berat Badan (kg)</label>
+            <input type="number" id="editBerat" min="20" max="250" required />
+          </div>
+          <div class="form-group">
+            <label for="editTinggi">Tinggi Badan (cm)</label>
+            <input type="number" id="editTinggi" min="80" max="240" required />
+          </div>
+          <div class="form-group full">
+            <label for="editTujuan">Tujuan Utama</label>
+            <select id="editTujuan">
+              <option value="kebugaran">Menjaga Kebugaran &amp; Imunitas</option>
+              <option value="turun-bb">Menurunkan Berat Badan Sehat</option>
+              <option value="naik-bb">Menambah Berat &amp; Massa Otot</option>
+              <option value="pemulihan">Mengontrol Kondisi / Pemulihan Penyakit</option>
+            </select>
+          </div>
+        </div>
+
+        <label style="display:block; margin-bottom: 8px;">Riwayat Penyakit / Kondisi Kesehatan</label>
+        <div class="condition-grid" id="editConditionGrid">
+          <label class="condition-chip"><input type="checkbox" name="editCondition" value="sehat" /><span>💚 Sehat Umum</span></label>
+          <label class="condition-chip"><input type="checkbox" name="editCondition" value="maag" /><span>🔥 Maag / GERD</span></label>
+          <label class="condition-chip"><input type="checkbox" name="editCondition" value="hipertensi" /><span>❤️ Hipertensi</span></label>
+          <label class="condition-chip"><input type="checkbox" name="editCondition" value="diabetes" /><span>🩸 Diabetes</span></label>
+          <label class="condition-chip"><input type="checkbox" name="editCondition" value="kolesterol" /><span>🧈 Kolesterol</span></label>
+          <label class="condition-chip"><input type="checkbox" name="editCondition" value="asma" /><span>🌬️ Asma</span></label>
+          <label class="condition-chip"><input type="checkbox" name="editCondition" value="sendi" /><span>🦴 Nyeri Sendi/Lutut</span></label>
+          <label class="condition-chip"><input type="checkbox" name="editCondition" value="anemia" /><span>⚡ Anemia</span></label>
+          <label class="condition-chip"><input type="checkbox" name="editCondition" value="insomnia" /><span>😴 Insomnia</span></label>
+        </div>
+
+        <div class="form-group" style="margin-top: 10px;">
+          <label for="editCatatanSakit">Catatan Riwayat Sakit / Alergi Lainnya</label>
+          <input type="text" id="editCatatanSakit" placeholder="Opsional..." />
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px;">
+          <button type="button" class="btn btn-secondary" id="cancelEditProfileBtn">Batal</button>
+          <button type="submit" class="btn btn-primary">💾 Simpan Perubahan Profil</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/motion.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

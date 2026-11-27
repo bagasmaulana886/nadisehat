@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk &amp; Daftar Akun Pribadi — NadiSehat</title>
+  <meta name="description" content="Daftar akun pribadi lengkap dengan data diri dan riwayat sakit agar pola hidup dan saran kesehatan disesuaikan khusus untuk Anda." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <script src="assets/js/auth.js"></script>
+  <script>
+    if (window.NadiAuth && window.NadiAuth.getCurrentUser()) {
+      window.location.replace("index.html");
+    }
+  </script>
+</head>
+<body class="auth-body">
+  <main class="auth-shell container">
+    <div class="auth-grid">
+      <!-- Left Info Panel -->
+      <section class="auth-intro">
+        <div class="brand" style="color: #fff; margin-bottom: 18px;">
+          <span class="brand-icon" style="background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3);">💚</span>
+          <span>
+            NadiSehat
+            <span class="brand-sub" style="color: rgba(255,255,255,0.8);">Portal Kesehatan &amp; Pola Hidup Pribadi</span>
+          </span>
+        </div>
+
+        <h1>Pola Hidup &amp; Saran Kesehatan Khusus Diri Anda</h1>
+        <p>
+          Setiap orang memiliki kondisi tubuh dan riwayat kesehatan yang berbeda.
+          Daftarkan akun pribadi Anda (lengkap dengan data diri &amp; riwayat sakit) agar kalkulator pola hidup,
+          grafik, dan konsultasi bekerja khusus menyesuaikan kondisi Anda—dan <strong>data Anda bersifat privat per-orang</strong>.
+        </p>
+
+        <div class="auth-feature-list">
+          <div class="auth-feature-item">
+            <span>🔐</span>
+            <div>
+              <strong>Privasi Per-Orang Terjaga</strong>
+              <span>Pengguna lain tidak dapat melihat catatan makanan, riwayat skor, atau konsultasi Anda.</span>
+            </div>
+          </div>
+          <div class="auth-feature-item">
+            <span>🩺</span>
+            <div>
+              <strong>Penyesuaian Riwayat Penyakit</strong>
+              <span>Target air, jenis olahraga, peringatan makanan, dan saran otomatis mengikuti riwayat sakit Anda.</span>
+            </div>
+          </div>
+          <div class="auth-feature-item">
+            <span>⚡</span>
+            <div>
+              <strong>Masuk Cepat Kapan Saja</strong>
+              <span>Setelah daftar sekali, selanjutnya cukup masukkan username &amp; password untuk masuk.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Auth Card -->
+      <section class="card auth-card">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" class="auth-tab active" id="tabLoginBtn" data-auth-tab="login">🔑 Masuk Akun</button>
+          <button type="button" class="auth-tab" id="tabRegisterBtn" data-auth-tab="register">📝 Daftar Akun Baru</button>
+        </div>
+
+        <div class="auth-alert" id="authAlert" style="display: none;"></div>
+
+        <!-- Panel 1: Login -->
+        <form id="loginForm" class="auth-panel active">
+          <div style="margin-bottom: 14px;">
+            <h2 style="margin: 0 0 4px; font-size: 1.25rem;">Selamat Datang Kembali</h2>
+            <p style="margin: 0; font-size: 0.86rem; color: var(--text-secondary);">Masukkan akun Anda untuk membuka ruang kesehatan pribadi.</p>
+          </div>
+
+          <div class="form-grid" style="grid-template-columns: 1fr;">
+            <div class="form-group">
+              <label for="loginUsername">Username atau Email</label>
+              <input type="text" id="loginUsername" placeholder="Contoh: budi_sehat" autocomplete="username" required />
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Password</label>
+              <input type="password" id="loginPassword" placeholder="Masukkan password Anda" autocomplete="current-password" required />
+            </div>
+            <div class="form-group" style="margin-top: 4px;">
+              <button type="submit" class="btn btn-primary" style="padding: 13px 18px; font-size: 0.96rem;">🔓 Masuk ke Ruang Pribadi</button>
+            </div>
+          </div>
+
+          <p style="margin: 14px 0 0; font-size: 0.84rem; color: var(--text-muted); text-align: center;">
+            Belum punya akun? <button type="button" id="switchToRegisterLink" style="background:none; border:none; color:var(--brand-primary); font-weight:700; cursor:pointer; padding:0;">Daftar &amp; isi data diri sekarang →</button>
+          </p>
+        </form>
+
+        <!-- Panel 2: Register + Data Diri + Riwayat Sakit -->
+        <form id="registerForm" class="auth-panel">
+          <div style="margin-bottom: 14px;">
+            <h2 style="margin: 0 0 4px; font-size: 1.22rem;">Daftar Akun &amp; Profil Kesehatan</h2>
+            <p style="margin: 0; font-size: 0.85rem; color: var(--text-secondary);">Isi akun, data diri, dan riwayat sakit Anda sebelum masuk.</p>
+          </div>
+
+          <div class="auth-step-label">1. Informasi Akun</div>
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group full">
+              <label for="regNama">Nama Lengkap / Panggilan</label>
+              <input type="text" id="regNama" placeholder="Contoh: Andi Pratama" required />
+            </div>
+            <div class="form-group">
+              <label for="regUsername">Username / Email (tanpa spasi)</label>
+              <input type="text" id="regUsername" placeholder="Contoh: andi123" required />
+            </div>
+            <div class="form-group">
+              <label for="regPassword">Password (min. 4 karakter)</label>
+              <input type="password" id="regPassword" placeholder="Buat password" minlength="4" required />
+            </div>
+          </div>
+
+          <div class="auth-step-label">2. Data Diri &amp; Tujuan Kesehatan</div>
+          <div class="form-grid" style="margin-bottom: 14px;">
+            <div class="form-group">
+              <label for="regUsia">Usia (tahun)</label>
+              <input type="number" id="regUsia" placeholder="25" min="10" max="110" required />
+            </div>
+            <div class="form-group">
+              <label for="regGender">Jenis Kelamin</label>
+              <select id="regGender">
+                <option value="Laki-laki">Laki-laki</option>
+                <option value="Perempuan">Perempuan</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="regBerat">Berat Badan (kg)</label>
+              <input type="number" id="regBerat" placeholder="62" min="20" max="250" required />
+            </div>
+            <div class="form-group">
+              <label for="regTinggi">Tinggi Badan (cm)</label>
+              <input type="number" id="regTinggi" placeholder="168" min="80" max="240" required />
+            </div>
+            <div class="form-group full">
+              <label for="regTujuan">Tujuan Utama Pola Hidup</label>
+              <select id="regTujuan">
+                <option value="kebugaran">Menjaga Kebugaran &amp; Imunitas</option>
+                <option value="turun-bb">Menurunkan Berat Badan Sehat</option>
+                <option value="naik-bb">Menambah Berat &amp; Massa Otot</option>
+                <option value="pemulihan">Mengontrol Kondisi / Pemulihan Penyakit</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="auth-step-label">3. Riwayat Penyakit / Kondisi Kesehatan</div>
+          <p style="margin: 0 0 8px; font-size: 0.79rem; color: var(--text-muted);">Pilih satu atau lebih sesuai riwayat Anda agar perhitungan &amp; saran otomatis menyesuaikan:</p>
+          <div class="condition-grid" id="regConditionGrid">
+            <label class="condition-chip"><input type="checkbox" name="regCondition" value="sehat" checked /><span>💚 Sehat Umum</span></label>
+            <label class="condition-chip"><input type="checkbox" name="regCondition" value="maag" /><span>🔥 Maag / GERD</span></label>
+            <label class="condition-chip"><input type="checkbox" name="regCondition" value="hipertensi" /><span>❤️ Hipertensi</span></label>
+            <label class="condition-chip"><input type="checkbox" name="regCondition" value="diabetes" /><span>🩸 Diabetes</span></label>
+            <label class="condition-chip"><input type="checkbox" name="regCondition" value="kolesterol" /><span>🧈 Kolesterol</span></label>
+            <label class="condition-chip"><input type="checkbox" name="regCondition" value="asma" /><span>🌬️ Asma</span></label>
+            <label class="condition-chip"><input type="checkbox" name="regCondition" value="sendi" /><span>🦴 Nyeri Sendi/Lutut</span></label>
+            <label class="condition-chip"><input type="checkbox" name="regCondition" value="anemia" /><span>⚡ Anemia</span></label>
+            <label class="condition-chip"><input type="checkbox" name="regCondition" value="insomnia" /><span>😴 Insomnia</span></label>
+          </div>
+
+          <div class="form-group" style="margin-top: 10px;">
+            <label for="regCatatanSakit">Catatan Riwayat Sakit / Alergi Lainnya (Opsional)</label>
+            <input type="text" id="regCatatanSakit" placeholder="Contoh: Alergi seafood, riwayat sinusitis..." />
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 14px; padding: 13px 18px; font-size: 0.96rem;">
+            ✅ Daftar &amp; Masuk ke Web Kesehatan
+          </button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script src="assets/js/motion.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const tabLoginBtn = document.getElementById("tabLoginBtn");
+      const tabRegisterBtn = document.getElementById("tabRegisterBtn");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const authAlert = document.getElementById("authAlert");
+
+      function showAlert(msg, isSuccess = false) {
+        authAlert.style.display = "block";
+        authAlert.className = `auth-alert ${isSuccess ? "success" : "error"}`;
+        authAlert.textContent = msg;
+      }
+
+      function switchTab(tab) {
+        authAlert.style.display = "none";
+        const isLogin = tab === "login";
+        tabLoginBtn.classList.toggle("active", isLogin);
+        tabRegisterBtn.classList.toggle("active", !isLogin);
+        loginForm.classList.toggle("active", isLogin);
+        registerForm.classList.toggle("active", !isLogin);
+      }
+
+      tabLoginBtn.addEventListener("click", () => switchTab("login"));
+      tabRegisterBtn.addEventListener("click", () => switchTab("register"));
+      document.getElementById("switchToRegisterLink")?.addEventListener("click", () => switchTab("register"));
+
+      // Otomatis uncheck "Sehat Umum" jika kondisi penyakit spesifik dipilih
+      const condCheckboxes = Array.from(document.querySelectorAll('input[name="regCondition"]'));
+      condCheckboxes.forEach((cb) => {
+        cb.addEventListener("change", () => {
+          const sehatCb = condCheckboxes.find((c) => c.value === "sehat");
+          if (cb.value === "sehat" && cb.checked) {
+            condCheckboxes.forEach((other) => { if (other.value !== "sehat") other.checked = false; });
+          } else if (cb.value !== "sehat" && cb.checked && sehatCb) {
+            sehatCb.checked = false;
+          }
+          if (!condCheckboxes.some((c) => c.checked) && sehatCb) {
+            sehatCb.checked = true;
+          }
+        });
+      });
+
+      loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const res = window.NadiAuth.loginUser(
+          document.getElementById("loginUsername").value,
+          document.getElementById("loginPassword").value
+        );
+        if (!res.ok) {
+          showAlert(res.error);
+          return;
+        }
+        window.location.href = "index.html";
+      });
+
+      registerForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const selectedConditions = condCheckboxes.filter((c) => c.checked).map((c) => c.value);
+        const res = window.NadiAuth.registerUser({
+          nama: document.getElementById("regNama").value,
+          username: document.getElementById("regUsername").value,
+          password: document.getElementById("regPassword").value,
+          usia: document.getElementById("regUsia").value,
+          jenisKelamin: document.getElementById("regGender").value,
+          beratKg: document.getElementById("regBerat").value,
+          tinggiCm: document.getElementById("regTinggi").value,
+          tujuan: document.getElementById("regTujuan").value,
+          riwayatPenyakit: selectedConditions,
+          catatanSakit: document.getElementById("regCatatanSakit").value
+        });
+        if (!res.ok) {
+          showAlert(res.error);
+          return;
+        }
+        window.location.href = "index.html";
+      });
+    });
+  </script>
+</body>
+</html>
