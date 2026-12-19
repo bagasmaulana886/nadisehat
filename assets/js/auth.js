@@ -4,8 +4,11 @@
    ========================================================================== */
 
 (function () {
+  const demo = new URLSearchParams(location.search).get("demo") === "1"
+    && !location.pathname.endsWith("masuk.html");
+  const storage = demo ? sessionStorage : localStorage;
   const USERS_KEY = "nadisehat_users_v2";
-  const SESSION_KEY = "nadisehat_active_user_id_v2";
+  const SESSION_KEY = demo ? "nadisehat_demo_session" : "nadisehat_active_user_id_v2";
   const DATA_PREFIX = "nadisehat_userdata_v2_";
 
   // Bersihkan kunci lama yang bersifat global agar tidak bocor antar pengguna
@@ -16,8 +19,8 @@
     "nadisehat_latest_scores",
     "nadisehat_consult_chat_v1"
   ];
-  LEGACY_KEYS.forEach((k) => {
-    try { localStorage.removeItem(k); } catch {}
+  if (!demo) LEGACY_KEYS.forEach((k) => {
+    try { storage.removeItem(k); } catch {}
   });
 
   function simpleHash(str) {
@@ -37,7 +40,7 @@
 
   function loadUsersMap() {
     try {
-      const raw = localStorage.getItem(USERS_KEY);
+      const raw = storage.getItem(USERS_KEY);
       return raw ? JSON.parse(raw) : {};
     } catch {
       return {};
@@ -45,7 +48,7 @@
   }
 
   function saveUsersMap(map) {
-    localStorage.setItem(USERS_KEY, JSON.stringify(map));
+    storage.setItem(USERS_KEY, JSON.stringify(map));
   }
 
   function getActiveUserId() {
@@ -130,7 +133,7 @@
       history: [],
       consultChat: []
     };
-    localStorage.setItem(`${DATA_PREFIX}${userId}`, JSON.stringify(initialBucket));
+    storage.setItem(`${DATA_PREFIX}${userId}`, JSON.stringify(initialBucket));
 
     // Set sesi aktif hanya di sessionStorage (per tab/sesi)
     sessionStorage.setItem(SESSION_KEY, userId);
@@ -192,7 +195,7 @@
     const uid = getActiveUserId();
     if (!uid) return null;
     try {
-      const raw = localStorage.getItem(`${DATA_PREFIX}${uid}`);
+      const raw = storage.getItem(`${DATA_PREFIX}${uid}`);
       return raw ? JSON.parse(raw) : { state: null, submitted: null, history: [], consultChat: [] };
     } catch {
       return { state: null, submitted: null, history: [], consultChat: [] };
@@ -202,7 +205,7 @@
   function saveUserBucket(bucket) {
     const uid = getActiveUserId();
     if (!uid) return;
-    localStorage.setItem(`${DATA_PREFIX}${uid}`, JSON.stringify(bucket));
+    storage.setItem(`${DATA_PREFIX}${uid}`, JSON.stringify(bucket));
   }
 
   const CONDITION_META = {
@@ -223,6 +226,31 @@
     "naik-bb": "Menambah Berat & Massa Otot",
     "pemulihan": "Mengontrol Kondisi / Pemulihan"
   };
+
+  if (demo) {
+    const id = "demo";
+    if (!loadUsersMap()[id]) {
+      saveUsersMap({
+        demo: {
+          userId: id, nama: "Ayu Demo", username: id, createdAt: new Date().toISOString(),
+          profile: {
+            usia: 25, jenisKelamin: "Perempuan", beratKg: 58, tinggiCm: 165,
+            tujuan: "kebugaran", riwayatPenyakit: ["sehat"], catatanSakit: ""
+          }
+        }
+      });
+    }
+    sessionStorage.setItem(SESSION_KEY, id);
+    document.addEventListener("DOMContentLoaded", () => {
+      document.querySelectorAll('a[href="index.html"], a[href="konsultasi.html"]').forEach(link => {
+        link.search = "?demo=1";
+      });
+      const notice = document.createElement("div");
+      notice.style.cssText = "background:#0c574d;color:white;text-align:center;padding:9px;font:14px system-ui";
+      notice.innerHTML = 'Mode demo · Data contoh di tab ini &nbsp; <a style="color:white;text-decoration:underline" href="masuk.html">Masuk</a>';
+      document.querySelector("header")?.after(notice);
+    });
+  }
 
   window.NadiAuth = {
     getCurrentUser,
